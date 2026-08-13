@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Uji Pemahaman: Hak dan Tanggung Jawab Digital</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root{
+    --navy:#21295C; --deep:#065A82; --teal:#1C7293; --orange:#C9622A;
+    --green:#2E7D5B; --red:#D64545; --card:#F2F6F8; --ink:#1B2430; --muted:#5B6472;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:'Nunito',sans-serif;background:linear-gradient(180deg,#F3EEF9 0%,#FFFFFF 260px);color:var(--ink);min-height:100vh;padding:28px 16px 60px;}
+  .wrap{max-width:780px;margin:0 auto;}
+  header{text-align:center;margin-bottom:18px;}
+  .eyebrow{font-family:'Baloo 2',sans-serif;font-weight:700;font-size:13px;letter-spacing:2px;color:var(--teal);text-transform:uppercase;}
+  h1{font-family:'Baloo 2',sans-serif;font-size:30px;margin:6px 0 8px;color:var(--navy);}
+  p.lede{color:var(--muted);font-size:15px;max-width:580px;margin:0 auto;}
+
+  .instructions{background:var(--card);border-radius:16px;padding:16px 20px;font-size:13.5px;color:var(--ink);line-height:1.7;margin:18px 0;}
+  .instructions b{color:var(--navy);}
+  .instructions ol{margin:6px 0 0;padding-left:20px;}
+
+  .identityform{background:#fff;border-radius:18px;padding:24px;box-shadow:0 6px 24px rgba(33,41,92,.07);border:1px solid #E6EDF0;max-width:460px;margin:20px auto 0;}
+  .field{margin-bottom:14px;text-align:left;}
+  .field label{display:block;font-family:'Baloo 2',sans-serif;font-weight:700;font-size:13px;color:var(--navy);margin-bottom:5px;}
+  .field input{width:100%;padding:11px 14px;border-radius:10px;border:2px solid #DCE6EA;font-family:'Nunito',sans-serif;font-size:14px;color:var(--ink);outline:none;transition:.12s;}
+  .field input:focus{border-color:var(--teal);}
+  .field .err{display:none;color:var(--red);font-size:11.5px;margin-top:4px;}
+  .field.invalid input{border-color:var(--red);}
+  .field.invalid .err{display:block;}
+  .btn{font-family:'Baloo 2',sans-serif;font-weight:700;font-size:14px;padding:11px 20px;border-radius:12px;border:none;cursor:pointer;}
+  .btn.primary{background:var(--deep);color:#fff;}
+  .btn.ghost{background:#fff;color:var(--deep);border:2px solid var(--deep);}
+  .btn[disabled]{opacity:.35;cursor:not-allowed;}
+
+  .screen{display:none;}
+  .screen.active{display:block;}
+
+  .progresswrap{margin:0 0 16px;}
+  .progressbar{height:9px;border-radius:99px;background:#EEF2F4;overflow:hidden;}
+  .progressfill{height:100%;background:var(--teal);width:0%;transition:width .3s;}
+  .progresslabel{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-top:6px;font-family:'Baloo 2',sans-serif;font-weight:600;}
+  .scorepill{background:var(--card);border-radius:999px;padding:3px 12px;color:var(--navy);}
+
+  .scenario{background:#fff;border-radius:18px;padding:22px;box-shadow:0 6px 24px rgba(33,41,92,.07);border:1px solid #E6EDF0;margin-bottom:16px;}
+  .scenario .tag{font-family:'Baloo 2',sans-serif;font-weight:700;font-size:12px;color:var(--orange);text-transform:uppercase;letter-spacing:1px;}
+  .scenario h2{font-family:'Baloo 2',sans-serif;font-size:19px;margin:6px 0 10px;color:var(--navy);}
+  .scenario .story{font-size:14.5px;color:var(--ink);line-height:1.7;background:var(--card);border-radius:14px;padding:16px 18px;margin-bottom:14px;}
+  .scenario .question{font-family:'Baloo 2',sans-serif;font-weight:700;font-size:15px;color:var(--deep);margin-bottom:14px;}
+
+  .choices{display:flex;flex-direction:column;gap:9px;}
+  .choice{
+    text-align:left;background:#fff;border:2px solid #E1E8EC;border-radius:12px;padding:12px 15px;cursor:pointer;
+    font-family:'Nunito',sans-serif;font-size:13.5px;color:var(--ink);transition:.12s;
+  }
+  .choice:hover{border-color:var(--teal);}
+  .choice.correct{border-color:var(--green);background:#EAF6EF;}
+  .choice.wrong{border-color:var(--red);background:#FCEBEB;}
+  .choice.disabled{pointer-events:none;}
+
+  .feedback{margin-top:14px;padding:14px 16px;border-radius:14px;font-size:13.5px;line-height:1.55;display:none;}
+  .feedback.show{display:block;}
+  .feedback.ok{background:#EAF6EF;color:#1F5C3D;}
+  .feedback.bad{background:#FCEBEB;color:#8B2C2C;}
+  .feedback b{display:block;font-family:'Baloo 2',sans-serif;margin-bottom:4px;}
+
+  .navrow{display:flex;justify-content:flex-end;margin-top:18px;}
+
+  .resultbox{background:#fff;border-radius:20px;padding:28px;text-align:center;box-shadow:0 6px 24px rgba(33,41,92,.08);border:1px solid #E6EDF0;}
+  .resultbox .emoji{font-size:46px;}
+  .resultbox h2{font-family:'Baloo 2',sans-serif;font-size:23px;color:var(--navy);margin:10px 0 6px;}
+  .resultbox p{color:var(--muted);font-size:14.5px;line-height:1.6;max-width:520px;margin:0 auto;}
+  .scorebig{font-family:'Baloo 2',sans-serif;font-size:42px;color:var(--deep);margin:14px 0;}
+  .saranbox{margin-top:16px;background:var(--card);border-radius:14px;padding:14px 18px;font-size:13.5px;color:var(--navy);text-align:left;}
+  .saranbox b{color:var(--deep);}
+  .reviewlist{text-align:left;margin-top:18px;}
+  .reviewitem{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #F0F3F5;font-size:13px;}
+  .reviewitem:last-child{border-bottom:none;}
+  .tagok{color:var(--green);font-weight:700;}
+  .tagno{color:var(--red);font-weight:700;}
+
+  .uploadstatus{margin-top:14px;background:var(--card);border-radius:14px;padding:12px 16px;font-size:13px;color:var(--navy);text-align:left;}
+
+  footer{text-align:center;color:var(--muted);font-size:12px;margin-top:36px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Latihan 4a · Topik 4</div>
+    <h1>⚖️ Uji Pemahaman: Hak dan Tanggung Jawab Digital</h1>
+    <p class="lede">Baca tiap situasi nyata, lalu pilih tindakan yang paling tepat sebagai warga digital yang bertanggung jawab.</p>
+  </header>
+
+  <div class="instructions">
+    <b>Tentang latihan ini:</b> Ada 8 situasi sehari-hari seputar hak dan tanggung jawab digital. Untuk tiap situasi, kamu memilih satu tindakan yang paling tepat.
+    <ol>
+      <li><b>Isi identitas</b> (nama, kelas, nomor absen) di bagian bawah.</li>
+      <li>Baca situasinya, lalu <b>pilih satu tindakan</b> yang menurutmu paling tepat.</li>
+      <li>Setelah memilih, kamu langsung melihat apakah jawabanmu tepat beserta alasannya.</li>
+      <li>Setelah 8 situasi selesai, kamu akan melihat <b>halaman kesimpulan</b> berisi skor, penilaian, dan saran.</li>
+    </ol>
+  </div>
+
+  <div class="screen active" id="screen-identity">
+    <div class="identityform">
+      <div class="field" id="field-nama">
+        <label>Nama Lengkap</label>
+        <input type="text" id="inputNama" placeholder="Tulis nama lengkapmu">
+        <div class="err">Nama wajib diisi.</div>
+      </div>
+      <div class="field" id="field-kelas">
+        <label>Kelas</label>
+        <input type="text" id="inputKelas" placeholder="Misal: 6A">
+        <div class="err">Kelas wajib diisi.</div>
+      </div>
+      <div class="field" id="field-absen">
+        <label>Nomor Absen</label>
+        <input type="number" id="inputAbsen" placeholder="Misal: 12">
+        <div class="err">Nomor absen wajib diisi.</div>
+      </div>
+      <button class="btn primary" style="width:100%;" onclick="submitIdentity()">Mulai Latihan →</button>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-quiz">
+    <div class="progresswrap">
+      <div class="progressbar"><div class="progressfill" id="progressfill"></div></div>
+      <div class="progresslabel"><span id="progresslabel"></span><span class="scorepill" id="scorepill">Skor: 0</span></div>
+    </div>
+    <div class="scenario" id="scenarioBox"></div>
+    <div class="navrow">
+      <button class="btn primary" id="actionBtn" disabled onclick="handleAction()">Pilih salah satu tindakan</button>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-result">
+    <div class="resultbox" id="resultbox"></div>
+  </div>
+
+  <footer>Modul TIK Kelas VI SD · Fase C · Digital Citizenship — Topik 4: Hak dan Tanggung Jawab Digital</footer>
+</div>
+
+<script>
+const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwOR2pJAhK_O2Zx-qu0dZUgBs0R_yihMD-ojZeU99E0TDf2PHMYPPZZPAO1tIlNCMQ3/exec";
+
+const scenarios = [
+  {
+    tag: 'Situasi 1', title: 'Gambar dari Google untuk Tugas Poster',
+    story: 'Kamu sedang membuat poster untuk tugas sekolah dan menemukan gambar bagus lewat pencarian gambar di internet. Kamu ingin langsung memakainya tanpa mengecek apa pun.',
+    question: 'Apa yang sebaiknya kamu lakukan?',
+    options: [
+      { text: 'Langsung pakai saja, toh untuk tugas sekolah bukan dijual', correct: false },
+      { text: 'Mengecek sumber/lisensinya dulu dan mencantumkan sumber gambar tersebut', correct: true },
+      { text: 'Mengedit sedikit gambarnya supaya terlihat berbeda dari aslinya', correct: false },
+      { text: 'Mengunduh lalu menghapus watermark yang ada di gambar', correct: false },
+    ],
+    feedback: 'Menghormati hak cipta berarti mengecek izin penggunaan dan mencantumkan sumber, meskipun untuk tugas sekolah dan tidak dijual.'
+  },
+  {
+    tag: 'Situasi 2', title: 'Bermain Gawai Sampai Larut Malam',
+    story: 'Kamu menyadari akhir-akhir ini sering bermain game di HP sampai larut malam, sehingga sering mengantuk dan kurang fokus saat belajar keesokan harinya.',
+    question: 'Apa yang sebaiknya kamu lakukan?',
+    options: [
+      { text: 'Terus bermain seperti biasa, itu kan waktu luangku sendiri', correct: false },
+      { text: 'Mengatur batas waktu bermain (screen time) dan menjaga waktu istirahat', correct: true },
+      { text: 'Bermain lebih lama lagi di akhir pekan sebagai gantinya', correct: false },
+      { text: 'Berhenti main game sama sekali selamanya', correct: false },
+    ],
+    feedback: 'Tanggung jawab digital termasuk menjaga kesehatan digital — mengatur screen time dan keseimbangan waktu penggunaan gawai, bukan berhenti total atau dibiarkan tanpa batas.'
+  },
+  {
+    tag: 'Situasi 3', title: 'Konten Tidak Pantas di Platform Game',
+    story: 'Saat bermain game online, kamu menemukan konten yang sangat kasar dan tidak pantas untuk usia sekolah, yang jelas melanggar aturan platform tersebut.',
+    question: 'Apa yang sebaiknya kamu lakukan?',
+    options: [
+      { text: 'Mengabaikannya saja karena bukan urusanmu', correct: false },
+      { text: 'Melaporkan (report) konten tersebut ke platform dan memberi tahu orang dewasa', correct: true },
+      { text: 'Membagikan kontennya ke teman-teman supaya mereka juga tahu', correct: false },
+      { text: 'Mengomentari konten itu supaya pembuatnya sadar', correct: false },
+    ],
+    feedback: 'Tanggung jawab digital mencakup melaporkan konten negatif/berbahaya ke platform dan pihak berwenang (guru/orang tua), bukan membiarkan atau ikut menyebarkannya.'
+  },
+  {
+    tag: 'Situasi 4', title: 'Video Pribadi Teman Tersebar',
+    story: 'Sebuah video yang menunjukkan momen pribadi dan memalukan dari teman sekelasmu beredar di grup chat. Beberapa teman lain sudah meneruskannya ke grup lain.',
+    question: 'Apa yang sebaiknya kamu lakukan?',
+    options: [
+      { text: 'Ikut meneruskan videonya karena sudah banyak yang punya', correct: false },
+      { text: 'Tidak ikut meneruskan, dan memberi tahu orang dewasa tentang video tersebut', correct: true },
+      { text: 'Menyimpan videonya untuk koleksi pribadi tanpa menyebarkan', correct: false },
+      { text: 'Menonton videonya beberapa kali tapi tidak menyebarkan', correct: false },
+    ],
+    feedback: 'Menyebarkan atau bahkan hanya menyimpan konten pribadi orang lain tanpa izin melanggar hak privasi mereka. Sikap yang benar adalah tidak ikut menyebarkan dan melaporkannya ke orang dewasa.'
+  },
+  {
+    tag: 'Situasi 5', title: 'Memakai Lagu Cover Teman untuk Video',
+    story: 'Kamu ingin membuat video YouTube dan berencana memakai rekaman cover lagu yang dibuat temanmu tanpa bertanya dulu, karena menurutmu "kan cuma dipakai buat sekolah".',
+    question: 'Apa yang sebaiknya kamu lakukan?',
+    options: [
+      { text: 'Langsung pakai saja tanpa bertanya, toh temannya sendiri', correct: false },
+      { text: 'Meminta izin ke temanmu dan mencantumkan namanya sebagai pembuat', correct: true },
+      { text: 'Memakainya tapi menyamarkan suaranya sedikit', correct: false },
+      { text: 'Memakainya tanpa izin, tapi menghapus videonya jika ditegur', correct: false },
+    ],
+    feedback: 'Karya orang lain — termasuk karya teman sendiri — tetap perlu izin dan atribusi sebelum digunakan, sesuai konsep hak cipta dan hak digital atas karya seseorang.'
+  },
+  {
+    tag: 'Situasi 6', title: 'Aplikasi dengan Batas Usia',
+    story: 'Sepupumu yang masih berusia 10 tahun ingin memasang sebuah aplikasi yang sebenarnya memiliki rating usia 13+, dan memintamu membantu memasangnya diam-diam.',
+    question: 'Apa yang sebaiknya kamu lakukan?',
+    options: [
+      { text: 'Membantu memasangnya diam-diam karena hanya membantu sepupu', correct: false },
+      { text: 'Menjelaskan batasan usia itu dan menyarankan aplikasi lain yang sesuai, atau bicarakan ke orang tuanya', correct: true },
+      { text: 'Memasangnya tapi menyembunyikan ikonnya dari layar utama', correct: false },
+      { text: 'Membiarkan sepupumu memasang sendiri tanpa bantuan atau penjelasan', correct: false },
+    ],
+    feedback: 'Menggunakan teknologi sesuai usia adalah bagian dari tanggung jawab digital. Menjelaskan batasan rating dan melibatkan orang tua adalah sikap yang tepat, bukan membantu melanggarnya diam-diam.'
+  },
+  {
+    tag: 'Situasi 7', title: 'Lupa Waktu karena Main Game',
+    story: 'Kamu sadar sudah bermain game selama 5 jam tanpa henti, padahal ada tugas sekolah yang belum dikerjakan dan besok harus dikumpulkan.',
+    question: 'Apa yang sebaiknya kamu lakukan?',
+    options: [
+      { text: 'Terus bermain sampai selesai levelnya, tugas dikerjakan nanti tengah malam', correct: false },
+      { text: 'Berhenti sejenak, istirahat, lalu mengerjakan tugas terlebih dahulu', correct: true },
+      { text: 'Melewatkan tugasnya sekali ini saja', correct: false },
+      { text: 'Meminta teman untuk mengerjakan tugasnya', correct: false },
+    ],
+    feedback: 'Kesehatan digital berarti bisa mengenali kapan harus berhenti dan menyeimbangkan waktu antara bermain dan tanggung jawab lain seperti belajar.'
+  },
+  {
+    tag: 'Situasi 8', title: 'Ditawari Item Gratis dengan Syarat Aneh',
+    story: 'Seseorang yang tidak dikenal di sebuah game online menawarkan koin/item gratis, dengan syarat kamu harus mengirimkan foto pribadimu kepada mereka.',
+    question: 'Apa yang sebaiknya kamu lakukan?',
+    options: [
+      { text: 'Mengirimkan foto karena hadiahnya menarik', correct: false },
+      { text: 'Menolak permintaan itu, memblokir akunnya, dan segera memberi tahu orang dewasa', correct: true },
+      { text: 'Mengirim foto orang lain saja supaya tetap dapat hadiahnya', correct: false },
+      { text: 'Bertanya dulu apa fotonya akan disebarkan atau tidak', correct: false },
+    ],
+    feedback: 'Permintaan foto pribadi dari orang tak dikenal dengan iming-iming hadiah adalah tanda bahaya yang serius. Selalu tolak, blokir, dan segera beri tahu orang dewasa yang dipercaya — kamu berhak merasa aman.'
+  },
+];
+
+let idx = 0;
+let checked = false;
+let score = 0;
+let answerLog = [];
+let student = { nama:'', kelas:'', absen:'' };
+
+function submitIdentity(){
+  const nama = document.getElementById('inputNama').value.trim();
+  const kelas = document.getElementById('inputKelas').value.trim();
+  const absen = document.getElementById('inputAbsen').value.trim();
+  document.getElementById('field-nama').classList.toggle('invalid', nama === '');
+  document.getElementById('field-kelas').classList.toggle('invalid', kelas === '');
+  document.getElementById('field-absen').classList.toggle('invalid', absen === '');
+  if(nama === '' || kelas === '' || absen === '') return;
+  student = { nama, kelas, absen };
+  idx = 0; checked = false; score = 0; answerLog = [];
+  showScreen('screen-quiz');
+  render();
+}
+
+function render(){
+  const s = scenarios[idx];
+  document.getElementById('progressfill').style.width = Math.round((idx/scenarios.length)*100) + '%';
+  document.getElementById('progresslabel').textContent = `Situasi ${idx+1} dari ${scenarios.length}`;
+  document.getElementById('scorepill').textContent = `Skor: ${score}`;
+  checked = false;
+
+  let optHtml = '<div class="choices">';
+  s.options.forEach((o, oi)=>{
+    optHtml += `<div class="choice" data-oi="${oi}">${o.text}</div>`;
+  });
+  optHtml += '</div>';
+
+  document.getElementById('scenarioBox').innerHTML = `
+    <div class="tag">${s.tag}</div>
+    <h2>${s.title}</h2>
+    <div class="story">${s.story}</div>
+    <div class="question">${s.question}</div>
+    ${optHtml}
+    <div class="feedback" id="feedback"></div>
+  `;
+
+  document.querySelectorAll('.choice').forEach(el=>{
+    el.onclick = ()=>{
+      if(checked) return;
+      checked = true;
+      const oi = parseInt(el.dataset.oi);
+      const chosen = s.options[oi];
+      document.querySelectorAll('.choice').forEach((el2, oi2)=>{
+        el2.classList.add('disabled');
+        if(s.options[oi2].correct) el2.classList.add('correct');
+        else if(oi2 === oi) el2.classList.add('wrong');
+      });
+      if(chosen.correct) score++;
+      answerLog.push({ tag: s.tag, title: s.title, question: s.question, chosen: chosen.text, correct: chosen.correct });
+      const fb = document.getElementById('feedback');
+      fb.className = 'feedback show ' + (chosen.correct ? 'ok' : 'bad');
+      fb.innerHTML = `<b>${chosen.correct ? '✅ Tepat!' : '❌ Belum tepat'}</b>${s.feedback}`;
+      document.getElementById('scorepill').textContent = `Skor: ${score}`;
+      const btn = document.getElementById('actionBtn');
+      btn.disabled = false;
+      btn.textContent = idx === scenarios.length - 1 ? 'Lihat Kesimpulan →' : 'Situasi Berikutnya →';
+    };
+  });
+
+  document.getElementById('actionBtn').disabled = true;
+  document.getElementById('actionBtn').textContent = 'Pilih salah satu tindakan';
+}
+
+function handleAction(){
+  if(idx < scenarios.length - 1){
+    idx++;
+    render();
+  } else {
+    showKesimpulan();
+  }
+}
+
+function showKesimpulan(){
+  const total = scenarios.length;
+  const pct = Math.round((score/total)*100);
+
+  let emoji, title, saran;
+  if(pct >= 90){ emoji='🏆'; title='Luar Biasa! Kamu Warga Digital yang Sangat Bertanggung Jawab'; saran='Pemahamanmu tentang hak dan tanggung jawab digital sudah sangat matang. Jadilah contoh yang baik bagi teman-temanmu!'; }
+  else if(pct >= 70){ emoji='🥈'; title='Bagus! Pemahamanmu Sudah Cukup Baik'; saran='Sebagian besar jawabanmu tepat. Coba baca ulang penjelasan pada situasi yang masih salah, terutama soal hak cipta dan kesehatan digital.'; }
+  else if(pct >= 50){ emoji='🥉'; title='Lumayan, Tapi Perlu Dipahami Lagi'; saran='Beberapa jawabanmu masih kurang tepat. Ingat: hormati karya dan privasi orang lain, jaga keseimbangan screen time, dan selalu waspada terhadap permintaan mencurigakan.'; }
+  else { emoji='📘'; title='Yuk, Pelajari Lagi Materinya!'; saran='Coba baca ulang materi Topik 4 tentang hak, tanggung jawab digital, dan 8 elemen Digital Citizenship, lalu ulangi latihan ini.'; }
+
+  const reviewHtml = answerLog.map(a=>`
+    <div class="reviewitem">
+      <span>${a.tag}: ${a.title}</span>
+      <span class="${a.correct?'tagok':'tagno'}">${a.correct ? '✓ Tepat' : '✗ Kurang Tepat'}</span>
+    </div>
+  `).join('');
+
+  document.getElementById('progressfill').style.width = '100%';
+  document.getElementById('resultbox').innerHTML = `
+    <div class="emoji">${emoji}</div>
+    <h2>${title}</h2>
+    <div class="scorebig">${score} / ${total}</div>
+    <p>Kamu menjawab tepat pada ${score} dari ${total} situasi.</p>
+    <div class="saranbox"><b>💡 Saran untukmu:</b> ${saran}</div>
+    <div class="reviewlist">${reviewHtml}</div>
+    <div class="uploadstatus" id="uploadStatus"><b>📤 Menyiapkan laporan...</b></div>
+  `;
+  showScreen('screen-result');
+
+  sendReport({ score, total, pct, title, saran });
+}
+
+function sanitizeForFilename(str){
+  return String(str).trim().replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g,'');
+}
+
+function generatePDF(summary){
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+  const marginX = 48;
+  let y = 56;
+  const pageH = doc.internal.pageSize.getHeight();
+  const maxW = doc.internal.pageSize.getWidth() - marginX * 2;
+
+  function addWrapped(text, size, bold, gap){
+    doc.setFont('helvetica', bold ? 'bold' : 'normal');
+    doc.setFontSize(size);
+    const lines = doc.splitTextToSize(text, maxW);
+    lines.forEach(line=>{
+      if(y > pageH - 50){ doc.addPage(); y = 56; }
+      doc.text(line, marginX, y);
+      y += size * 1.35;
+    });
+    y += gap || 4;
+  }
+
+  addWrapped('Hasil Latihan 4a — Uji Pemahaman: Hak dan Tanggung Jawab Digital', 16, true, 2);
+  addWrapped(`Nama: ${student.nama}`, 10.5, false, 1);
+  addWrapped(`Kelas: ${student.kelas}   |   No. Absen: ${student.absen}`, 10.5, false, 1);
+  addWrapped(`Tanggal: ${new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}`, 10, false, 12);
+
+  answerLog.forEach((a)=>{
+    addWrapped(`${a.tag}: ${a.title}`, 11, true, 1);
+    addWrapped(`   ${a.question}`, 9.5, false, 2);
+    addWrapped(`   Jawaban siswa: ${a.chosen}`, 9.5, false, 0);
+    addWrapped(`   Hasil: ${a.correct ? 'Tepat' : 'Kurang Tepat'}`, 9.5, true, 10);
+  });
+
+  addWrapped(`Skor Akhir: ${summary.score} / ${summary.total}`, 12, true, 4);
+  addWrapped(`Kesimpulan: ${summary.title}`, 12, true, 2);
+  addWrapped(`Saran: ${summary.saran}`, 10.5, false, 0);
+
+  return doc;
+}
+
+function setUploadStatus(html){
+  const el = document.getElementById('uploadStatus');
+  if(el) el.innerHTML = html;
+}
+
+async function sendReport(summary){
+  const doc = generatePDF(summary);
+  const fileName = `Latihan4a_${sanitizeForFilename(student.nama)}_${sanitizeForFilename(student.kelas)}_${sanitizeForFilename(student.absen)}.pdf`;
+  doc.save(fileName);
+
+  if(!WEB_APP_URL || WEB_APP_URL.indexOf('GANTI_DENGAN') === 0){
+    setUploadStatus(`<b>⚠️ Belum terhubung ke Drive.</b> WEB_APP_URL belum diisi di file HTML ini — PDF hanya tersimpan lokal di perangkat untuk sementara.`);
+    return;
+  }
+  setUploadStatus(`<b>📤 Menyimpan ke Google Drive guru...</b>`);
+  try{
+    const pdfBase64 = doc.output('datauristring').split(',')[1];
+    const resp = await fetch(WEB_APP_URL, { method:'POST', body: JSON.stringify({ fileName, pdfBase64 }) });
+    const result = await resp.json().catch(()=>({status:'unknown'}));
+    if(result.status === 'ok'){
+      setUploadStatus(`<b>✅ Tersimpan ke Google Drive guru.</b> Salinan PDF juga sudah terunduh di perangkat ini.`);
+    } else {
+      setUploadStatus(`<b>⚠️ Gagal tersimpan otomatis.</b> PDF tetap sudah terunduh di perangkat ini.`);
+    }
+  } catch(err){
+    setUploadStatus(`<b>⚠️ Tidak dapat terhubung ke Drive.</b> PDF tetap sudah terunduh di perangkat ini.`);
+  }
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
